@@ -1,5 +1,5 @@
 import { initStockActions } from "./handlers/stock-actions.js";
-
+import { initOrderActions } from "./handlers/order-actions.js";
 let medications = [];
 
 // --------------------------------------------------
@@ -116,7 +116,11 @@ async function renderMedications() {
                     class="sheet-action">
                 <span>＋</span> Packung hinzufügen
             </button>
-
+            <button type="button"
+                    id="action-order"
+                    class="sheet-action">
+                <span style="font-size:130%">✉</span> Nachbestellung
+            </button>   
             <button type="button"
                     id="action-delete"
                     class="sheet-action delete-action">
@@ -181,6 +185,61 @@ async function renderMedications() {
             </button>
 
         </div>
+        <!-- Nachbestellung -->
+
+        <div id="order-panel" hidden>
+
+            <h3 id="order-title">
+                Nachbestellung
+            </h3>
+
+            <div>
+                <label for="order-email">
+                    E-Mail-Adresse der Arztpraxis
+                </label>
+
+                <input type="email"
+                    id="order-email"
+                    placeholder="praxis@beispiel.de">
+            </div>
+
+            <div>
+                <label for="order-kvnr">
+                    Krankenversichertennummer (KVNR)
+                </label>
+
+                <input type="text"
+                    id="order-kvnr"
+                    maxlength="10"
+                    placeholder="A000500015"
+                    autocomplete="off">
+            </div>
+
+            <div>
+                <label for="order-birthdate">
+                    Geburtsdatum
+                </label>
+
+                <input type="date"
+                    id="order-birthdate">
+            </div>
+
+            <div>
+                <label for="order-message">
+                    Nachricht
+                </label>
+
+                <textarea id="order-message"
+                        rows="7"></textarea>
+            </div>
+
+            <button type="button"
+                    id="send-order"
+                    class="primary-action">
+                E-Mail vorbereiten
+            </button>
+
+        </div>
 
     </div>
 
@@ -193,8 +252,6 @@ async function renderMedications() {
   const sheet = app.querySelector("#medication-actions");
 
   let selectedMedicationId = null;
-
-
 
   // --------------------------------------------------
   // Kopfmenü: Neuanlage
@@ -341,6 +398,11 @@ async function renderMedications() {
     calculateStock,
     todayISO,
     renderMedications,
+  });
+  initOrderActions({
+    app,
+    medications,
+    getSelectedMedicationId: () => selectedMedicationId,
   });
 
   // --------------------------------------------------

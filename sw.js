@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'pillendb-v5';
+const CACHE_NAME = 'pillendb-v7';
 
 const APP_FILES = [
     './',
@@ -7,9 +7,12 @@ const APP_FILES = [
     './style.css',
     './app.js',
     './db.js',
+    './handlers/order-actions.js',
+    './utiles/validators/kvnr.js',
     './manifest.json',
     './icons/icon-192.png',
-    './icons/icon-512.png'
+    './icons/icon-512.png',
+    './icons/icon-180.png'
 ];
 
 // Installation: Dateien zwischenspeichern
