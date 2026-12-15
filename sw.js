@@ -1,18 +1,18 @@
 
-const CACHE_NAME = 'pillendb-v7';
+const CACHE_NAME = 'pillendb-v15';
 
 const APP_FILES = [
     './',
     './index.html',
     './style.css',
     './app.js',
-    './db.js',
+    './database.js',
     './handlers/order-actions.js',
-    './utiles/validators/kvnr.js',
+    './utils/validators/kvnr.js',
     './manifest.json',
     './icons/icon-192.png',
     './icons/icon-512.png',
-    './icons/icon-180.png'
+    './apple-touch-icon.png'
 ];
 
 // Installation: Dateien zwischenspeichern
