@@ -1,0 +1,182 @@
+
+:root {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                 Roboto, sans-serif;
+    color: #263238;
+    background: #f4f6f8;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+
+    --primary: #287c72;
+    --border: #e0e5e8;
+    --muted: #718096;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+}
+
+header {
+    background: white;
+    padding: 22px 20px 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 650;
+    color: var(--primary);
+}
+
+main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+}
+
+h2 {
+    font-size: 1.15rem;
+    margin: 0 0 16px;
+}
+
+p {
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    border: 0;
+    border-radius: 10px;
+    padding: 12px 18px;
+    background: var(--primary);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:active {
+    opacity: 0.8;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: white;
+    color: inherit;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 3%);
+}
+
+.muted {
+    color: var(--muted);
+}
+
+@media (min-width: 600px) {
+    main {
+        padding-top: 30px;
+    }
+}
+
+.medication-data {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.medication-data div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.medication-data strong {
+    font-size: 1.1rem;
+}
+
+#medication-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#medication-form label:not(:first-child) {
+    margin-top: 8px;
+}
+
+#medication-form button {
+    margin-top: 12px;
+}
+
+.delete-button {
+    display: block;
+    margin-top: 12px;
+    background: #b94a48;
+    color: white;
+    padding: 10px 16px;
+    border-radius: 8px;
+}
+
+/* Restlaufzeit der Medikamente */
+
+.stock-status {
+    margin-top: 18px;
+}
+
+.stock-bar {
+    height: 10px;
+    background: #e8ecef;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.stock-bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.3s ease;
+}
+
+.stock-bar-fill.normal {
+    background: #32a66a;
+}
+
+.stock-bar-fill.critical {
+    background: #d94b4b;
+}
+
+.normal-text {
+    color: #278653;
+}
+
+.critical-text {
+    color: #d03939;
+}
