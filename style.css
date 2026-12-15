@@ -180,3 +180,176 @@ label {
 .critical-text {
     color: #d03939;
 }
+
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+
+.app-header h1 {
+    margin: 0;
+}
+
+.menu-button {
+    border: none;
+    background: transparent;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0.25rem 0.75rem;
+    color: inherit;
+}
+
+.menu-button:hover {
+    opacity: 0.65;
+}
+
+#medication-panel[hidden] {
+    display: none !important;
+}
+
+.medication-header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 12px;
+}
+
+.medication-header h2 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+.medication-menu {
+    flex: 0 0 auto;
+    border: none;
+    background: transparent;
+    font-size: 1.8rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px 8px;
+    color: inherit;
+}
+.bottom-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    visibility: hidden;
+    pointer-events: none;
+
+    transition: visibility 0.3s ease;
+}
+
+.bottom-sheet.is-open {
+    visibility: visible;
+    pointer-events: auto;
+}
+
+/* Abdunkelung des Hintergrunds */
+
+.sheet-backdrop {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    border: none;
+    background: rgba(0, 0, 0, 0.45);
+
+    opacity: 0;
+    cursor: default;
+
+    transition: opacity 0.3s ease;
+}
+
+.bottom-sheet.is-open .sheet-backdrop {
+    opacity: 1;
+}
+
+/* Eigentliche Slider-Fläche */
+
+.bottom-sheet-content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+
+    box-sizing: border-box;
+
+    background: white;
+    color: #222;
+
+    border-radius: 20px 20px 0 0;
+
+    padding: 12px 24px calc(24px + env(safe-area-inset-bottom));
+
+    box-shadow: 0 -5px 25px rgba(0, 0, 0, 0.15);
+
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+}
+
+.bottom-sheet.is-open .bottom-sheet-content {
+    transform: translateY(0);
+}
+
+/* Griff */
+
+.sheet-handle {
+    width: 42px;
+    height: 5px;
+
+    margin: 0 auto 20px;
+
+    border-radius: 5px;
+    background: #ccc;
+}
+
+/* Überschrift */
+
+.bottom-sheet-content h3 {
+    margin: 0 0 16px;
+    font-size: 1.2rem;
+}
+
+/* Aktionen */
+
+.sheet-action {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    width: 100%;
+
+    padding: 16px 8px;
+
+    border: none;
+    border-top: 1px solid #eee;
+
+    background: transparent;
+    color: inherit;
+
+    font-size: 1rem;
+    text-align: left;
+
+    cursor: pointer;
+}
+
+.sheet-action span {
+    font-size: 1.3rem;
+}
+
+.delete-action {
+    color: #d32f2f;
+}

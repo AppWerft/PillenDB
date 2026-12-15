@@ -1,5 +1,10 @@
 
 let medications = [];
+
+// --------------------------------------------------
+// Datum und Bestandsberechnung
+// --------------------------------------------------
+
 function todayISO() {
     const date = new Date();
     const offset = date.getTimezoneOffset();
@@ -23,102 +28,350 @@ function calculateStock(medication) {
     return medication.stock -
         days * medication.dailyConsumption;
 }
+
+
+// --------------------------------------------------
+// Medikamentenliste rendern
+// --------------------------------------------------
+
 async function renderMedications() {
     const app = document.querySelector('#app');
 
     app.innerHTML = `
-        <h2>Meine Medikamente</h2>
+        <header class="app-header">
+            <h1>PillenDB</h1>
+
+            <button type="button"
+                    id="menu-toggle"
+                    class="menu-button"
+                    aria-label="Neues Medikament"
+                    aria-expanded="false">
+                ⋮
+            </button>
+        </header>
+
         <div class="medication-list"></div>
 
         <article class="card medication-card"
-        
+                 id="medication-panel"
+                 hidden>
+
             <h2>Medikament hinzufügen</h2>
 
             <form id="medication-form">
+
                 <label for="name">Name</label>
-                <input id="name" name="name" required
+                <input id="name"
+                       name="name"
+                       required
                        placeholder="Medikament">
 
-                <label for="stock">Aktueller Bestand (Tabletten)</label>
-                <input id="stock" name="stock" type="number"
-                       min="0" step="1" required placeholder="z. B. 68">
+                <label for="stock">
+                    Aktueller Bestand (Tabletten)
+                </label>
 
-                <label for="consumption">Tagesverbrauch</label>
-                <input id="consumption" name="consumption"
-                       type="number" min="0" step="0.5"
-                       required placeholder="z. B. 2">
+                <input id="stock"
+                       name="stock"
+                       type="number"
+                       min="0"
+                       step="1"
+                       required
+                       placeholder="z. B. 68">
+
+                <label for="consumption">
+                    Tagesverbrauch
+                </label>
+
+                <input id="consumption"
+                       name="consumption"
+                       type="number"
+                       min="0"
+                       step="0.5"
+                       required
+                       placeholder="z. B. 2">
 
                 <button type="submit">Hinzufügen</button>
+
             </form>
-        </section>
+        </article>
+
+       <!-- Bottom-Slider -->
+
+<div id="medication-actions" class="bottom-sheet">
+
+    <button type="button"
+            class="sheet-backdrop"
+            id="sheet-close"
+            aria-label="Schließen">
+    </button>
+
+    <div class="bottom-sheet-content">
+
+        <div class="sheet-handle"></div>
+
+        <h3 id="sheet-title">Medikament</h3>
+
+        <!-- Aktionsauswahl -->
+
+        <div id="sheet-actions">
+
+            <button type="button"
+                    id="action-add"
+                    class="sheet-action">
+                <span>＋</span> Packung hinzufügen
+            </button>
+
+            <button type="button"
+                    id="action-delete"
+                    class="sheet-action delete-action">
+                <span>🗑</span> Löschen
+            </button>
+
+        </div>
+
+        <!-- Bestand aktualisieren -->
+
+        <div id="stock-update-panel" hidden>
+
+            <h3 id="stock-update-title">
+                Bestand aktualisieren
+            </h3>
+
+            <div id="initial-stock-fields" hidden>
+
+                <label for="current-stock">
+                    Aktueller Bestand (Einheiten)
+                </label>
+
+                <input type="number"
+                       id="current-stock"
+                       min="0"
+                       step="1"
+                       placeholder="z. B. 23">
+
+            </div>
+
+            <div>
+
+                <label for="package-size">
+                    Packungsgröße (Einheiten)
+                </label>
+
+                <input type="number"
+                       id="package-size"
+                       min="1"
+                       step="1">
+
+            </div>
+
+            <div id="package-count-field">
+
+                <label for="package-count">
+                    Anzahl Packungen
+                </label>
+
+                <input type="number"
+                       id="package-count"
+                       min="1"
+                       step="1"
+                       value="1">
+
+            </div>
+
+            <button type="button"
+                    id="save-stock-update"
+                    class="sheet-action">
+                Bestand übernehmen
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
     `;
 
+    const panel = app.querySelector('#medication-panel');
+    const toggle = app.querySelector('#menu-toggle');
     const list = app.querySelector('.medication-list');
+    const sheet = app.querySelector('#medication-actions');
 
+    let selectedMedicationId = null;
+
+
+    // --------------------------------------------------
+    // Kopfmenü: Neuanlage
+    // --------------------------------------------------
+
+    toggle.addEventListener('click', () => {
+
+        panel.hidden = !panel.hidden;
+
+        toggle.setAttribute(
+            'aria-expanded',
+            String(!panel.hidden)
+        );
+
+        if (!panel.hidden) {
+            app.querySelector('#name').focus();
+        }
+    });
+
+
+    // --------------------------------------------------
+    // Medikamentenliste
+    // --------------------------------------------------
 
     list.innerHTML = medications.map(medication => {
 
-        // Bestand heute berechnen
         const stock = calculateStock(medication);
 
-        // Verbleibende Tage berechnen
         const remainingDays = medication.dailyConsumption > 0
-            ? Math.max(0, Math.ceil(stock / medication.dailyConsumption))
+            ? Math.max(
+                0,
+                Math.ceil(stock / medication.dailyConsumption)
+            )
             : null;
 
-        // Unter 7 Tagen wird der Balken rot
-        const isCritical = remainingDays !== null && remainingDays < 7;
+        const isCritical = remainingDays !== null &&
+            remainingDays < 7;
 
-        // 30 Tage entsprechen 100 % Balkenbreite
         const barWidth = remainingDays === null
             ? 100
-            : Math.min(100, Math.max(0, remainingDays / 30 * 100));
+            : Math.min(
+                100,
+                Math.max(0, remainingDays / 30 * 100)
+            );
 
         return `
-        <article class="card"
-                 data-id="${medication.id}">
+            <article class="card"
+                     data-id="${escapeHTML(medication.id)}">
 
-            <h2>${escapeHTML(medication.name)}</h2>
+                <div class="medication-header">
 
-            <div class="medication-data">
-                <div>
-                    <span class="muted">Bestand heute</span>
-                    <strong>${Math.max(0, stock)} Tabletten</strong>
+                    <h2>${escapeHTML(medication.name)}</h2>
+
+                    <button class="medication-menu"
+                            data-id="${escapeHTML(medication.id)}"
+                            aria-label="Aktionen für ${escapeHTML(medication.name)}">
+                        ⋮
+                    </button>
+
                 </div>
 
-                <div>
-                    <span class="muted">Tagesverbrauch</span>
-                    <strong>${medication.dailyConsumption} täglich</strong>
-                </div>
-            </div>
+                <div class="medication-data">
 
-            <div class="stock-status">
-                <div class="stock-bar">
-                    <div class="stock-bar-fill ${isCritical ? 'critical' : 'normal'}"
-                         style="width: ${barWidth}%">
+                    <div>
+                        <span class="muted">Bestand heute</span>
+                        <strong>
+                            ${Math.max(0, stock)} Tabletten
+                        </strong>
                     </div>
+
+                    <div>
+                        <span class="muted">Tagesverbrauch</span>
+                        <strong>
+                            ${medication.dailyConsumption} täglich
+                        </strong>
+                    </div>
+
                 </div>
 
-                <strong class="${isCritical ? 'critical-text' : 'normal-text'}">
-                    ${remainingDays === null
+                <div class="stock-status">
+
+                    <div class="stock-bar">
+
+                        <div class="stock-bar-fill ${isCritical ? 'critical' : 'normal'
+            }"
+                        style="width: ${barWidth}%">
+                        </div>
+
+                    </div>
+
+                    <strong class="${isCritical ? 'critical-text' : 'normal-text'
+            }">
+
+                        ${remainingDays === null
                 ? 'Keine Verbrauchsangabe'
                 : `Noch ${remainingDays} Tage`}
-                </strong>
-            </div>
 
-            <button class="delete-button"
-                    data-id="${medication.id}">
-                Löschen
-            </button>
+                    </strong>
 
-        </article>
-    `;
+                </div>
+
+            </article>
+        `;
+
     }).join('');
 
-    // Löschbutton aktivieren
-    list.querySelectorAll('.delete-button').forEach(button => {
-        button.addEventListener('click', async () => {
-            const id = button.dataset.id;
+
+    // --------------------------------------------------
+    // Bottom-Slider öffnen
+    // --------------------------------------------------
+
+    list.addEventListener('click', event => {
+
+        const button = event.target.closest('.medication-menu');
+
+        if (!button) return;
+
+        selectedMedicationId = button.dataset.id;
+
+        const medication = medications.find(
+            item => item.id === selectedMedicationId
+        );
+
+        if (!medication) return;
+
+        app.querySelector('#sheet-title').textContent =
+            medication.name;
+
+        sheet.classList.add('is-open');
+
+    });
+
+
+    // --------------------------------------------------
+    // Bottom-Slider schließen
+    // --------------------------------------------------
+
+    function closeSheet() {
+
+        sheet.classList.remove('is-open');
+
+        selectedMedicationId = null;
+    }
+
+    app.querySelector('#sheet-close')
+        .addEventListener('click', closeSheet);
+
+
+    // --------------------------------------------------
+    // Aktion: Medikament hinzufügen
+    // --------------------------------------------------
+
+    app.querySelector('#action-add')
+        .addEventListener('click', () => {
+
+            closeSheet();
+
+            panel.hidden = false;
+
+            toggle.setAttribute('aria-expanded', 'true');
+
+            app.querySelector('#name').focus();
+
+        });
+
+
+    // --------------------------------------------------
+    // Aktion: Medikament löschen
+    // --------------------------------------------------
+
+    app.querySelector('#action-delete')
+        .addEventListener('click', async () => {
+
+            const id = selectedMedicationId;
 
             const medication = medications.find(
                 item => item.id === id
@@ -126,11 +379,12 @@ async function renderMedications() {
 
             if (!medication) return;
 
-            if (!confirm(`Möchtest du ${medication.name} wirklich löschen?`)) {
-                return;
-            }
+            if (!confirm(
+                `Möchtest du ${medication.name} wirklich löschen?`
+            )) return;
 
             try {
+
                 await deleteMedication(id);
 
                 medications = medications.filter(
@@ -140,62 +394,111 @@ async function renderMedications() {
                 renderMedications();
 
             } catch (error) {
+
                 console.error('Löschen fehlgeschlagen:', error);
+
                 alert('Das Medikament konnte nicht gelöscht werden.');
+
             }
+
         });
-    });
 
 
+    // --------------------------------------------------
+    // Formular
+    // --------------------------------------------------
 
     app.querySelector('#medication-form')
         .addEventListener('submit', addMedication);
+
 }
 
+
+// --------------------------------------------------
+// Medikament hinzufügen
+// --------------------------------------------------
+
 async function addMedication(event) {
+
     event.preventDefault();
 
     const formData = new FormData(event.currentTarget);
 
     const medication = {
-        id: Date.now().toString(),//xcrypto.randomUUID(),
+
+        id: Date.now().toString(),
+
         name: formData.get('name').trim(),
+
         stock: Number(formData.get('stock')),
+
         inventoryDate: todayISO(),
-        dailyConsumption: Number(formData.get('consumption'))
+
+        dailyConsumption: Number(
+            formData.get('consumption')
+        )
+
     };
 
     try {
+
         await saveMedication(medication);
 
         medications.push(medication);
+
         renderMedications();
 
     } catch (error) {
+
         console.error('Speichern fehlgeschlagen:', error);
+
         alert('Das Medikament konnte nicht gespeichert werden.');
+
     }
+
 }
 
+
+// --------------------------------------------------
+// HTML-Ausgabe absichern
+// --------------------------------------------------
+
 function escapeHTML(value) {
+
     return String(value).replace(/[&<>"']/g, char => ({
+
         '&': '&amp;',
         '<': '&lt;',
         '>': '&gt;',
         '"': '&quot;',
         "'": '&#039;'
+
     })[char]);
+
 }
 
+
+// --------------------------------------------------
+// Initialisierung
+// --------------------------------------------------
+
 async function init() {
+
     try {
+
         medications = await getMedications();
+
         renderMedications();
+
     } catch (error) {
+
         console.error('Datenbankfehler:', error);
+
         document.querySelector('#app').textContent =
             'Die Medikamentendaten konnten nicht geladen werden.';
+
     }
+
 }
 
 init();
