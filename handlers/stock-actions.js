@@ -89,9 +89,7 @@ export function initStockActions({
         };
 
         try {
-
             await saveMedication(updatedMedication);
-
             Object.assign(medication, updatedMedication);
 
             // Anzeige neu aufbauen

@@ -1,18 +1,22 @@
 
-const CACHE_NAME = 'pillendb-v15';
+const CACHE_NAME = 'pillendb-v25';
 
 const APP_FILES = [
     './',
     './index.html',
     './style.css',
     './app.js',
+    './lib/zxing-browser.min.js',
     './database.js',
     './handlers/order-actions.js',
+    './handlers/barcode-scanner.js',
+    
     './utils/validators/kvnr.js',
     './manifest.json',
     './icons/icon-192.png',
     './icons/icon-512.png',
-    './apple-touch-icon.png'
+    './apple-touch-icon.png',
+    './barcode.png'
 ];
 
 // Installation: Dateien zwischenspeichern

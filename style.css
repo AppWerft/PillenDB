@@ -373,3 +373,43 @@ label {
     text-align: center;
     cursor: pointer;
 }
+
+
+#scanner-panel {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-sizing: border-box;
+    z-index: 99999;
+    background: #000;
+    overflow: hidden;
+}
+
+#scanner-panel[hidden] {
+    display: none !important;
+}
+
+#scanner-panel video#scanner-video {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    object-fit: cover !important;
+}
+
+#stop-scan {
+    position: absolute;
+    z-index: 100000;
+    bottom: max(30px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+}

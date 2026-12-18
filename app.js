@@ -1,12 +1,16 @@
+console.log("APP.JS NEU GELADEN", new Date().toISOString());
+
 import { initStockActions } from "./handlers/stock-actions.js";
 import { initOrderActions } from "./handlers/order-actions.js";
 import {
-    deleteMedication,
-    getMedications,
-    saveMedication,
-    getOrderData,
-    saveOrderData
+  deleteMedication,
+  getMedications,
+  saveMedication,
+  getOrderData,
+  saveOrderData,
 } from "./database.js";
+
+import { initBarcodeScanner } from "./handlers/barcode-scanner.js?v=11";
 
 let medications = [];
 
@@ -60,16 +64,27 @@ async function renderMedications() {
                  id="medication-panel"
                  hidden>
 
-            <h2>Medikament hinzufügen</h2>
+            <h2>Medikament zufügen</h2>
 
             <form id="medication-form">
-
-                <label for="name">Name</label>
-                <input id="name"
-                       name="name"
-                       required
-                       placeholder="Medikament">
-
+      <table><tr><td>
+                <div class="input-with-action">
+                   <div class="form-field">
+                      <label for="name">Name</label>
+                      <input id="name"
+                            name="name"
+                            autocomplete="off"
+                            required
+                            placeholder="Medikament">
+                  </div>
+          </td><td>
+                 <img style="margin:40px 0 0 10px" id="scan-pzn" src="./barcode.png" width="40">
+              </div>
+          </td></tr></table>
+    <div id="scanner-panel" hidden>
+    <video id="scanner-video" autoplay muted playsinline></video>
+    <button type="button" id="stop-scan">Abbrechen</button>
+</div>
                 <label for="stock">
                     Aktueller Bestand (Tabletten)
                 </label>
@@ -79,6 +94,7 @@ async function renderMedications() {
                        type="number"
                        min="0"
                        step="1"
+                       autocomplete="off"
                        required
                        placeholder="z. B. 68">
 
@@ -90,6 +106,7 @@ async function renderMedications() {
                        name="consumption"
                        type="number"
                        min="0"
+                       autocomplete="off"
                        step="0.5"
                        required
                        placeholder="z. B. 2">
@@ -253,6 +270,7 @@ async function renderMedications() {
 
 </div>
     `;
+  initBarcodeScanner({ app });
 
   const panel = app.querySelector("#medication-panel");
   const toggle = app.querySelector("#menu-toggle");
@@ -378,7 +396,11 @@ async function renderMedications() {
     if (!medication) return;
 
     app.querySelector("#sheet-title").textContent = medication.name;
+    app.querySelector("#sheet-actions").hidden = false;
+    app.querySelector("#stock-update-panel").hidden = true;
+    app.querySelector("#order-panel").hidden = true;
 
+    sheet.classList.add("is-open");
     sheet.classList.add("is-open");
   });
 
