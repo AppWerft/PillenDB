@@ -1,4 +1,3 @@
-
 <?php
 
 header('Content-Type: application/json; charset=utf-8');
@@ -13,16 +12,18 @@ if (!preg_match('/^\d{8}$/', $pzn)) {
     http_response_code(400);
     echo json_encode(['error' => 'Ungültige PZN']);
     exit;
-}
+}   
 
 // --------------------------------------------------
 // Cache prüfen
 // --------------------------------------------------
+$useCache = !isset($_GET['nocache']) || $_GET['nocache'] !== '1';
+
 
 $cacheDir = __DIR__ . '/cache/';
 $cacheFile = $cacheDir . $pzn . '.json';
 
-if (file_exists($cacheFile)) {
+if ($useCache && file_exists($cacheFile)) {
     readfile($cacheFile);
     exit;
 }
@@ -37,6 +38,7 @@ $url = 'https://www.medizinfuchs.de/?' . http_build_query([
         'search_cat' => 1
     ]
 ]);
+echo $url;
 
 $ch = curl_init($url);
 
@@ -108,11 +110,17 @@ $json = json_encode(
 // Im Cache speichern
 // --------------------------------------------------
 
-if (!is_dir($cacheDir)) {
-    mkdir($cacheDir, 0755, true);
-}
+// --------------------------------------------------
+// Im Cache speichern
+// --------------------------------------------------
 
-file_put_contents($cacheFile, $json);
+if ($useCache) {
+    if (!is_dir($cacheDir)) {
+        mkdir($cacheDir, 0755, true);
+    }
+
+    file_put_contents($cacheFile, $json);
+}
 
 // --------------------------------------------------
 // Ergebnis zurückgeben

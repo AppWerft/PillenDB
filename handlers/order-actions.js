@@ -3,7 +3,7 @@ import { isValidKvnr } from "../utils/validators/kvnr.js";
 import {
     getOrderData,
     saveOrderData
-} from "../database.js";
+} from "./db.js";
 
 export function initOrderActions({
     app,

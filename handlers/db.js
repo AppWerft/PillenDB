@@ -1,8 +1,10 @@
+
 const DB_NAME = "PillenDB";
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 const STORE_NAME = "medications";
 const SETTINGS_STORE = "settings";
+const PZN_STORE = "pznCache";
 
 let dbPromise;
 
@@ -30,9 +32,17 @@ function openDB() {
           keyPath: "id",
         });
       }
+
+      // PZN-Cache
+      if (!db.objectStoreNames.contains(PZN_STORE)) {
+        db.createObjectStore(PZN_STORE, {
+          keyPath: "pzn",
+        });
+      }
     };
 
     request.onsuccess = () => resolve(request.result);
+
     request.onerror = () => {
       dbPromise = null;
       reject(request.error);
@@ -121,6 +131,46 @@ export async function saveOrderData(data) {
     transaction.objectStore(SETTINGS_STORE).put({
       id: "orderData",
       ...data,
+    });
+
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error);
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
+// --------------------------------------------------
+// PZN-Cache
+// --------------------------------------------------
+
+export async function getPznCache(pzn) {
+  const db = await openDB();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(PZN_STORE, "readonly");
+
+    const request = transaction
+      .objectStore(PZN_STORE)
+      .get(String(pzn));
+
+    request.onsuccess = () => {
+      resolve(request.result || null);
+    };
+
+    request.onerror = () => reject(request.error);
+  });
+}
+
+export async function savePznCache(pzn, name) {
+  const db = await openDB();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(PZN_STORE, "readwrite");
+
+    transaction.objectStore(PZN_STORE).put({
+      pzn: String(pzn),
+      name: name,
+      cachedAt: new Date().toISOString(),
     });
 
     transaction.oncomplete = () => resolve();

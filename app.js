@@ -8,9 +8,9 @@ import {
   saveMedication,
   getOrderData,
   saveOrderData,
-} from "./database.js";
+} from "./handlers/db.js";
 
-import { initBarcodeScanner } from "./handlers/barcode-scanner.js?v=11";
+import { initBarcodeScanner } from "./handlers/barcode-scanner.js?v=16";
 
 let medications = [];
 

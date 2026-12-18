@@ -1,3 +1,6 @@
+import { getPznCache, savePznCache } from "./db.js";
+
+const USE_PZN_CACHE = false;
 
 export function initBarcodeScanner({ app }) {
   let codeReader = null;
@@ -18,24 +21,45 @@ export function initBarcodeScanner({ app }) {
 
     const hints = new Map();
 
-    hints.set("POSSIBLE_FORMATS", [
-      ZXingBrowser.BarcodeFormat.CODE_39
-    ]);
+    hints.set("POSSIBLE_FORMATS", [ZXingBrowser.BarcodeFormat.CODE_39]);
 
     codeReader = new ZXingBrowser.BrowserMultiFormatReader(hints);
   }
 
   // PZN auflösen
   async function resolvePzn(pzn) {
-    const response = await fetch(
-      `pzn.php?pzn=${encodeURIComponent(pzn)}`
-    );
+    console.log('USE_PZN_CACHE',USE_PZN_CACHE);
+    // 1. Lokalen Cache prüfen
+    if (!!USE_PZN_CACHE) {
+      console.log('kein cache => holen');
+      const cached = await getPznCache(pzn);
 
+      if (cached) {
+        console.log("PZN aus lokalem Cache:", pzn);
+        return cached;
+      }
+    }
+    console.log("PZN nicht im Cache, frage Server ab:", pzn);
+
+    // 2. Serverabfrage
+    const url = `pzn.php?nocache=${USE_PZN_CACHE?0:1}&pzn=${encodeURIComponent(pzn)}`;
+    const response = await fetch(url);
+
+    const text = await response.text();
+    console.log("PZN-Serverantwort:", text);
     if (!response.ok) {
-      throw new Error("PZN konnte nicht aufgelöst werden.");
+      throw new Error(`PZN-Abfrage fehlgeschlagen: HTTP ${response.status}`);
     }
 
-    return await response.json();
+    // 3. JSON auswerten
+    const medication = JSON.parse(text);
+
+    // 4. Lokal speichern
+    await savePznCache(pzn, medication.name);
+
+    console.log("PZN neu im Cache gespeichert:", pzn);
+
+    return medication;
   }
 
   // Scanner starten
@@ -115,9 +139,9 @@ export function initBarcodeScanner({ app }) {
         video,
         async (result, error) => {
           if (!result || resolving) return;
-
-          const barcode = result.getText();
-
+          const barcode = result.getText().replace("-", "");
+          console.log("barcode=" + barcode);
+          // barcode ist '-18861777'
           if (!/^\d{8}$/.test(barcode)) return;
 
           resolving = true;
@@ -126,41 +150,37 @@ export function initBarcodeScanner({ app }) {
           stopScanner();
 
           try {
+            // führendes '-' muss weg
             const medication = await resolvePzn(barcode);
-
+            console.log(medication);
             if (!medication.name) {
               throw new Error("Kein Medikament zur PZN gefunden.");
             }
 
             nameInput.value = medication.name;
 
-            nameInput.dispatchEvent(
-              new Event("input", { bubbles: true })
-            );
-
+            nameInput.dispatchEvent(new Event("input", { bubbles: true }));
           } catch (error) {
             console.error(error);
 
             alert(
               "Medikament zur PZN " +
-              barcode +
-              " konnte nicht gefunden werden."
+                barcode +
+                " konnte nicht gefunden werden.",
             );
-
           } finally {
             resolving = false;
           }
-        }
+        },
       );
 
       starting = false;
-
     } catch (error) {
       console.error("Kamera-Fehler:", error);
 
       alert(
         "Kamera konnte nicht gestartet werden. " +
-        "Bitte prüfe die Kameraberechtigung."
+          "Bitte prüfe die Kameraberechtigung.",
       );
 
       stopScanner();

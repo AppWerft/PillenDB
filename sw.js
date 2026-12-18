@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'pillendb-v25';
+const CACHE_NAME = 'pillendb-version16';
 
 const APP_FILES = [
     './',
@@ -9,8 +9,7 @@ const APP_FILES = [
     './lib/zxing-browser.min.js',
     './database.js',
     './handlers/order-actions.js',
-    './handlers/barcode-scanner.js',
-    
+    './handlers/barcode-scanner.js', 
     './utils/validators/kvnr.js',
     './manifest.json',
     './icons/icon-192.png',
